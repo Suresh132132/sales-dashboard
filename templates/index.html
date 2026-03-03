@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Sales Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>📊 Admin</h2>
+        <a href="/">Dashboard</a>
+        <a href="/download">Reports</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+
+        <h1>Sales Dashboard</h1>
+
+        <div class="controls">
+            <form method="POST">
+                <input type="date" name="date" value="{{ selected_date }}">
+                <button type="submit">Filter</button>
+            </form>
+
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                <input type="file" name="file" required>
+                <button type="submit">Upload</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Total Sales</h2>
+            <p>₹ {{ total_sales }}</p>
+        </div>
+
+        <canvas id="barChart"></canvas>
+        <br><br>
+        <canvas id="pieChart"></canvas>
+        <br><br>
+        <canvas id="lineChart"></canvas>
+
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const districts = JSON.parse('{{ districts | tojson | safe }}');
+    const amounts = JSON.parse('{{ amounts | tojson | safe }}');
+
+    if (districts.length > 0) {
+
+        new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: districts,
+                datasets: [{
+                    label: 'District Wise Sales',
+                    data: amounts
+                }]
+            }
+        });
+
+        new Chart(document.getElementById('pieChart'), {
+            type: 'pie',
+            data: {
+                labels: districts,
+                datasets: [{
+                    data: amounts
+                }]
+            }
+        });
+
+        new Chart(document.getElementById('lineChart'), {
+            type: 'line',
+            data: {
+                labels: districts,
+                datasets: [{
+                    label: 'Sales Trend',
+                    data: amounts
+                }]
+            }
+        });
+
+    }
+</script>
+</body>
+</html>
